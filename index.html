@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIDE C — Jaime Carpintero Gandía</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #BDBDBD;
+      --bg-panel: #B4B4B4;
+      --ink: #111111;
+      --ink-muted: #4A4A4A;
+      --border: #8E8E8E;
+      --accent: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Space Mono', 'Courier New', Courier, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      letter-spacing: 0.02em;
+      -webkit-font-smoothing: antialiased;
+      padding: 36px 40px 64px;
+      min-height: 100vh;
+    }
+
+    /* Subtle analog grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    a:hover {
+      background-color: var(--ink);
+      color: var(--bg);
+      text-decoration: none;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 36px;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: var(--ink);
+      margin-right: 8px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .btn-mono {
+      background: transparent;
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 4px 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.12s ease;
+    }
+
+    .btn-mono:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Main Asymmetric Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 64px;
+      max-width: 1260px;
+    }
+
+    /* Left Sticky Column */
+    .sidebar {
+      position: sticky;
+      top: 36px;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .brand-title {
+      font-style: italic;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .manifesto {
+      font-size: 13px;
+      text-transform: uppercase;
+      line-height: 1.5;
+    }
+
+    .role-tag {
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-top: 10px;
+      border-left: 2px solid var(--ink);
+      padding-left: 10px;
+    }
+
+    /* Index Navigation */
+    .index-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+    }
+
+    .index-nav a {
+      text-decoration: none;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      text-transform: uppercase;
+      padding: 2px 4px;
+    }
+
+    .index-nav a:hover,
+    .index-nav a.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Contact Block */
+    .contact-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .contact-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .copy-feedback {
+      font-size: 11px;
+      color: var(--ink);
+      font-weight: 700;
+      display: none;
+    }
+
+    /* Right Content Column */
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    /* Hero / Portrait Box matching WordPress wireframe */
+    .hero-block {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .portrait-frame {
+      width: 210px;
+      height: 255px;
+      background-color: #A8A8A8;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Fallback diagonal line matching your screenshot if profile.jpg is missing */
+    .portrait-frame.no-img::after {
+      content: "";
+      position: absolute;
+      width: 155%;
+      height: 1px;
+      background-color: var(--border);
+      transform: rotate(50.5deg);
+    }
+
+    .portrait-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%) contrast(118%) brightness(96%);
+      transition: filter 0.3s ease;
+      display: block;
+    }
+
+    .portrait-frame:hover img {
+      filter: grayscale(25%) contrast(105%);
+    }
+
+    .portrait-caption {
+      font-size: 11px;
+      text-transform: uppercase;
+      margin-top: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero-headline {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      padding: 12px 0;
+      margin-top: 6px;
+      gap: 12px;
+    }
+
+    .metric-val {
+      font-size: 16px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .metric-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* Sections */
+    section {
+      scroll-margin-top: 36px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 6px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .section-code {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Entry / Tracklist Items */
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .entry {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .entry:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .entry-date {
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .entry-role {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    .entry-org {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .entry-desc {
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .entry-desc ul {
+      list-style: none;
+      margin-top: 6px;
+    }
+
+    .entry-desc li::before {
+      content: "— ";
+      color: var(--ink-muted);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      background: var(--bg-panel);
+    }
+
+    /* Archive Pagination Footer matching screenshot */
+    .archive-footer {
+      margin-top: 64px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .page-numbers {
+      display: flex;
+      gap: 10px;
+    }
+
+    .page-numbers span.current {
+      text-decoration: underline;
+      font-weight: 700;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      body {
+        padding: 24px 20px 48px;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      .sidebar {
+        position: static;
+      }
+      .hero-block {
+        grid-template-columns: 1fr;
+      }
+      .entry {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .metrics-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Clean Print / PDF Export Mode */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        padding: 0;
+        font-size: 11px;
+      }
+      body::before,
+      .topbar-actions,
+      .index-nav,
+      .archive-footer {
+        display: none !important;
+      }
+      .layout {
+        grid-template-columns: 220px 1fr;
+        gap: 28px;
+      }
+      .sidebar {
+        position: static;
+      }
+      .portrait-frame {
+        width: 140px;
+        height: 170px;
+      }
+      section {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Status Bar -->
+  <header class="topbar">
+    <div>
+      <span class="status-dot"></span>
+      <span>ARCHIVE // VALÈNCIA, ES — R&amp;D &amp; FOOD SAFETY</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-mono" onclick="window.print()">[EXPORT CV.PDF]</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Sticky Column -->
+    <aside class="sidebar">
+      <div>
+        <h1 class="brand-title">SIDE C</h1>
+        <p class="manifesto">
+          THIS IS THE OFFICIAL WEBSITE OF JAIME CARPINTERO GANDÍA.
+        </p>
+        <p class="role-tag">
+          FOOD TECHNOLOGIST &amp; R&amp;D RESEARCHER<br />
+          ACTIVE PACKAGING // SURFACE FUNCTIONALIZATION
+        </p>
+      </div>
+
+      <nav class="index-nav" aria-label="Curriculum sections">
+        <a href="#profile"><span>01 / PROFILE</span><span>↗</span></a>
+        <a href="#research"><span>02 / R&amp;D &amp; EXPERIENCE</span><span>↗</span></a>
+        <a href="#education"><span>03 / EDUCATION</span><span>↗</span></a>
+        <a href="#projects"><span>04 / DIGITAL &amp; TECH</span><span>↗</span></a>
+        <a href="#publications"><span>05 / CONGRESS &amp; SKILLS</span><span>↗</span></a>
+      </nav>
+
+      <div class="contact-box" id="contact">
+        <span class="contact-label">DIRECT CHANNELS</span>
+        <div>
+          MAIL: <a href="mailto:jaimeupvmail@gmail.com">jaimeupvmail@gmail.com</a>
+          <button class="btn-mono" style="margin-left:6px; padding:1px 5px; font-size:10px;" onclick="copyEmail()">COPY</button>
+          <span id="copiedMsg" class="copy-feedback"> [COPIED]</span>
+        </div>
+        <div>
+          LINKEDIN: <a href="https://www.linkedin.com/in/jaime-carpintero-gand%C3%ADa-b9a6083b1/" target="_blank" rel="noopener noreferrer">IN/JAIME-CARPINTERO-GANDÍA</a>
+        </div>
+        <div>
+          LOCATION: VALÈNCIA, SPAIN // EU MOBILITY
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Content Column -->
+    <div class="content">
+
+      <!-- 01 PROFILE -->
+      <section id="profile">
+        <div class="hero-block">
+          <div>
+            <div class="portrait-frame" id="portraitBox">
+              <img
+                src="profile.jpg"
+                alt="Jaime Carpintero Gandía"
+                onerror="this.style.display='none'; document.getElementById('portraitBox').classList.add('no-img');"
+              />
+            </div>
+            <div class="portrait-caption">FIG 01. J. CARPINTERO // 2026</div>
+          </div>
+
+          <div class="hero-summary">
+            <div class="section-header" style="margin-bottom: 8px;">
+              <span class="section-title">01 / ABOUT</span>
+              <span class="section-code">SPEC_SHEET_01</span>
+            </div>
+            <p class="hero-headline">
+              BRIDGING SURFACE CHEMISTRY, ANTIMICROBIAL PACKAGING, AND REGULATORY FOOD SAFETY.
+            </p>
+            <p>
+              Food Technologist ranked #1 in the Master’s in Food Quality and Safety Management at Universitat Politècnica de València (UPV). Specialized in cellulosic packaging functionalization, microbiological validation, HPLC analytical quantification, and applied digital tools for quality auditing.
+            </p>
+            <p>
+              Incoming Predoctoral Researcher at CPI-Food UPV (Feb 2027), targeting European R&amp;D and regulatory leadership across sustainable packaging and food protection systems.
+            </p>
+
+            <div class="metrics-strip">
+              <div>
+                <span class="metric-val">9.206 / 10</span>
+                <span class="metric-lbl">M.SC. GPA (#1 RANKED)</span>
+              </div>
+              <div>
+                <span class="metric-val">C1 CAE</span>
+                <span class="metric-lbl">CAMBRIDGE ENGLISH</span>
+              </div>
+              <div>
+                <span class="metric-val">IOS + WEB</span>
+                <span class="metric-lbl">SHIPPED FOOD TECH</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 RESEARCH & EXPERIENCE -->
+      <section id="research">
+        <div class="section-header">
+          <span class="section-title">02 / RESEARCH &amp; LABORATORY EXPERIENCE</span>
+          <span class="section-code">LAB_LOG // 2026–2027</span>
+        </div>
+
+        <div class="entry-list">
+          <article class="entry">
+            <div class="entry-date">STARTING FEB 2027<br />UPCOMING</div>
+            <div>
+              <div class="entry-role">PREDOCTORAL RESEARCHER (PHD TRACK)</div>
+              <div class="entry-org">CPI-FOOD UPV — UNIVERSITAT POLITÈCNICA DE VALÈNCIA</div>
+              <div class="entry-desc">
+                Awarded predoctoral research staff contract under Prof. José Manuel Barat Baviera focusing on advanced surface functionalization and sustainable food packaging technologies.
+                <div class="tag-row">
+                  <span class="tag">Surface Functionalization</span>
+                  <span class="tag">Active Packaging</span>
+                  <span class="tag">Food Contact Materials</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-date">SEP 2026 — PRESENT<br />VALÈNCIA, ES</div>
+            <div>
+              <div class="entry-role">R&amp;D RESEARCH INTERN — CÁTEDRA HINOJOSA</div>
+              <div class="entry-org">FOOD UPV // CELLULOSIC PACKAGING INNOVATION</div>
+              <div class="entry-desc">
+                Executing experimental research on active and hydrophobic cellulosic food packaging substrates:
+                <ul>
+                  <li>Antimicrobial grafting using essential oil components (thymol, eugenol) and covalent immobilization via APTES silanization and chitosan matrices.</li>
+                  <li>Hydrophobic barrier engineering with long-chain fatty acids (oleic, palmitic, stearic), carnauba wax, plasma coatings, and organosilanes (HDTMS, ODTMS).</li>
+                  <li>Microbiological challenge testing against <em>E. coli</em> K12, <em>S. epidermidis</em>, and molds per ISO 8784-2:2023, paired with water contact angle and HPLC quantification.</li>
+                </ul>
+                <div class="tag-row">
+                  <span class="tag">ISO 8784-2:2023</span>
+                  <span class="tag">HPLC</span>
+                  <span class="tag">Contact Angle</span>
+                  <span class="tag">Silanes &amp; Fatty Acids</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-date">JUN 2026 — JUL 2026<br />VALÈNCIA, ES</div>
+            <div>
+              <div class="entry-role">CURRICULAR R&amp;D INTERN &amp; LAB MENTOR</div>
+              <div class="entry-org">FOOD UPV — FOOD SAFETY &amp; MICROBIOLOGY LAB</div>
+              <div class="entry-desc">
+                Conducted baseline antimicrobial and hydrophobicity trials on paper and cardboard substrates. Supervised and trained a Clinical &amp; Biomedical Laboratory technician student in aseptic technique, serial dilutions, plating, and chemical waste segregation.
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 03 EDUCATION -->
+      <section id="education">
+        <div class="section-header">
+          <span class="section-title">03 / EDUCATION &amp; CREDENTIALS</span>
+          <span class="section-code">ACADEMIC_RECORD</span>
+        </div>
+
+        <div class="entry-list">
+          <article class="entry">
+            <div class="entry-date">2025 — 2026<br />GPA: 9.206 / 10</div>
+            <div>
+              <div class="entry-role">M.SC. IN FOOD QUALITY AND SAFETY MANAGEMENT</div>
+              <div class="entry-org">UNIVERSITAT POLITÈCNICA DE VALÈNCIA (UPV)</div>
+              <div class="entry-desc">
+                Ranked #1 in cohort. Specialized in HACCP (APPCC), GFSI standards (BRCGS, IFS Food, FSSC 22000), European food law (EFSA health claims &amp; food additives), and hygienic equipment design. Master's Thesis (TFM) on antimicrobial and hydrophobic surface functionalization of cellulosic packaging.
+              </div>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-date">2021 — 2025<br />TOP TERTILE</div>
+            <div>
+              <div class="entry-role">B.SC. IN FOOD SCIENCE AND TECHNOLOGY</div>
+              <div class="entry-org">UNIVERSITAT POLITÈCNICA DE VALÈNCIA (UPV)</div>
+              <div class="entry-desc">
+                Graduated 10th in cohort (7.2/10 GPA). Comprehensive training in food microbiology, analytical chemistry, food processing engineering, quality control, and nutritional evaluation.
+              </div>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-date">2026<br />CERTIFICATIONS</div>
+            <div>
+              <div class="entry-role">SPECIALIZED TRAINING &amp; LANGUAGES</div>
+              <div class="entry-org">CAMBRIDGE ASSESSMENT &amp; EU FOOD SAFETY</div>
+              <div class="entry-desc">
+                <ul>
+                  <li><strong>English:</strong> Cambridge C1 Advanced (CAE) Certified — full professional &amp; scientific fluency.</li>
+                  <li><strong>Spanish:</strong> Native speaker. <strong>Italian:</strong> Conversational elementary (active study).</li>
+                  <li><strong>Diplomas:</strong> Food Authenticity from Farm to Fork (2026); Food Allergen Management &amp; Regulatory Compliance.</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 04 DIGITAL & TECH BUILDS -->
+      <section id="projects">
+        <div class="section-header">
+          <span class="section-title">04 / SHIPPED PRODUCTS &amp; TECHNICAL BUILDS</span>
+          <span class="section-code">BUILD_ARCHIVE</span>
+        </div>
+
+        <div class="entry-list">
+          <article class="entry">
+            <div class="entry-date">FEB 2026<br />APP STORE (IOS)</div>
+            <div>
+              <div class="entry-role">FOOD SAFETY &amp; MICROBIOLOGY COMPANION APP</div>
+              <div class="entry-org">INDEPENDENT DEVELOPER — PUBLISHED ON APPLE APP STORE</div>
+              <div class="entry-desc">
+                Designed, built, and published a native iOS application centralizing Prerequisite Programs (PRPs), HACCP (APPCC) implementation guides, internal audit checklists, and food microbiology reference parameters for quality technicians.
+                <div class="tag-row">
+                  <span class="tag">iOS App Store</span>
+                  <span class="tag">HACCP / APPCC</span>
+                  <span class="tag">Audit Checklists</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-date">FEB 2026<br />AUTOMATION</div>
+            <div>
+              <div class="entry-role">VIGILANTE-NORMAS // ISO &amp; GFSI VERSION TRACKER</div>
+              <div class="entry-org">AUTOMATED COMPLIANCE MONITORING SYSTEM</div>
+              <div class="entry-desc">
+                Engineered an automated tracker monitoring version updates and revisions across 12 international standards: ISO 9001, ISO 22000, ISO 14001, ISO 45001, ISO 50001, ISO 27001, ISO 17025, BRCGS, IFS Food, FSSC 22000, SQF, and GlobalG.A.P.
+                <div class="tag-row">
+                  <span class="tag">ISO 22000</span>
+                  <span class="tag">BRCGS / IFS</span>
+                  <span class="tag">Automated Tracking</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 05 CONGRESSES & CORE STACK -->
+      <section id="publications">
+        <div class="section-header">
+          <span class="section-title">05 / SCIENTIFIC CONGRESSES &amp; TECHNICAL STACK</span>
+          <span class="section-code">CONTRIB_05</span>
+        </div>
+
+        <div class="entry-list">
+          <article class="entry">
+            <div class="entry-date">MAY 2026<br />SARDINIA, ITALY</div>
+            <div>
+              <div class="entry-role">INTERNATIONAL SCIENTIFIC CONGRESS CONTRIBUTION</div>
+              <div class="entry-org">CO-AUTHORED RESEARCH PRESENTATION (MAY 20–22, 2026)</div>
+              <div class="entry-desc">
+                Co-authored scientific contribution presented at an international food science and packaging congress in Sardinia, Italy.
+              </div>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-date">2026<br />VALÈNCIA, ES</div>
+            <div>
+              <div class="entry-role">CYTA JUNIOR CONGRESS SPEAKER</div>
+              <div class="entry-org">FOOD SCIENCE &amp; TECHNOLOGY CONGRESS</div>
+              <div class="entry-desc">
+                Presented the architecture and practical industry applications of the native iOS Food Safety &amp; Microbiology mobile application.
+              </div>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-date">CORE STACK<br />LAB &amp; DATA</div>
+            <div>
+              <div class="entry-role">TECHNICAL &amp; ANALYTICAL COMPETENCIES</div>
+              <div class="entry-org">LABORATORY, REGULATORY &amp; DIGITAL</div>
+              <div class="entry-desc">
+                <ul>
+                  <li><strong>Laboratory:</strong> ISO 8784-2 microbiological assays, HPLC quantification, water contact angle goniometry, surface silanization, aseptic workflows.</li>
+                  <li><strong>Quality &amp; Regulatory:</strong> HACCP/APPCC, BRCGS, IFS Food, FSSC 22000, ISO 22000, EFSA Novel Food &amp; Health Claim dossiers, hygienic design (EHEDG).</li>
+                  <li><strong>Digital &amp; Scientific Writing:</strong> LaTeX (APA 7th technical reporting), Python scripting, HTML/CSS, Linux self-hosted infrastructure, AI-assisted literature synthesis.</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Bottom Navigation matching screenshot aesthetic -->
+      <footer class="archive-footer">
+        <a href="#profile">← TOP OF ARCHIVE</a>
+        <div class="page-numbers">
+          <span class="current">1</span>
+          <a href="#research">2</a>
+          <a href="#education">3</a>
+          <a href="#projects">4</a>
+          <a href="#publications">5</a>
+        </div>
+        <a href="mailto:jaimeupvmail@gmail.com">DIRECT INQUIRY →</a>
+      </footer>
+
+    </div>
+  </main>
+
+  <script>
+    function copyEmail() {
+      navigator.clipboard.writeText('jaimeupvmail@gmail.com').then(() => {
+        const msg = document.getElementById('copiedMsg');
+        msg.style.display = 'inline';
+        setTimeout(() => {
+          msg.style.display = 'none';
+        }, 2000);
+      });
+    }
+
+    // Highlight active section in left index on scroll
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.index-nav a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach((section) => {
+        const sectionTop = section.offsetTop - 90;
+        if (window.scrollY >= sectionTop) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navLinks.forEach((link) => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
